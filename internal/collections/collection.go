@@ -1,5 +1,9 @@
 package collections
 
+import "errors"
+
+var ErrNotFound = errors.New("Collection not found")
+
 type Collection struct {
 	ID    uint32
 	Title string

@@ -1,5 +1,9 @@
 package cards
 
+import "errors"
+
+var ErrNotFound = errors.New("Card not found")
+
 type Card struct {
 	ID       uint32
 	Title    string
@@ -8,7 +12,7 @@ type Card struct {
 }
 
 type CardRepository interface {
-	GetAll() ([]*Card, error)
+	GetAll() []*Card
 	GetByID(id uint32) (*Card, error)
 	Add(card *Card) (uint32, error)
 	Delete(id uint32) error
