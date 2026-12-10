@@ -2,21 +2,21 @@ package cards
 
 import "sync"
 
-type CardsMemoryRepository struct {
+type CardMemoryRepository struct {
 	mu     sync.RWMutex
 	lastID uint32
 	data   []*Card
 }
 
-var _ CardRepository = &CardsMemoryRepository{}
+var _ CardRepository = &CardMemoryRepository{}
 
-func NewCardsMemoryRepository() *CardsMemoryRepository {
-	return &CardsMemoryRepository{
+func NewCardsMemoryRepository() *CardMemoryRepository {
+	return &CardMemoryRepository{
 		data: make([]*Card, 0, 16),
 	}
 }
 
-func (repo *CardsMemoryRepository) GetAll() []*Card {
+func (repo *CardMemoryRepository) GetAll() []*Card {
 	repo.mu.RLock()
 	defer repo.mu.RUnlock()
 
@@ -28,7 +28,7 @@ func (repo *CardsMemoryRepository) GetAll() []*Card {
 	return all
 }
 
-func (repo *CardsMemoryRepository) GetByID(id uint32) (*Card, error) {
+func (repo *CardMemoryRepository) GetByID(id uint32) (*Card, error) {
 	repo.mu.RLock()
 	defer repo.mu.RUnlock()
 
@@ -41,7 +41,7 @@ func (repo *CardsMemoryRepository) GetByID(id uint32) (*Card, error) {
 	return nil, ErrNotFound
 }
 
-func (repo *CardsMemoryRepository) Add(card *Card) (uint32, error) {
+func (repo *CardMemoryRepository) Add(card *Card) uint32 {
 	repo.mu.Lock()
 	defer repo.mu.Unlock()
 
@@ -49,10 +49,10 @@ func (repo *CardsMemoryRepository) Add(card *Card) (uint32, error) {
 	cardCopy := *card
 	cardCopy.ID = repo.lastID
 	repo.data = append(repo.data, &cardCopy)
-	return repo.lastID, nil
+	return repo.lastID
 }
 
-func (repo *CardsMemoryRepository) Delete(id uint32) error {
+func (repo *CardMemoryRepository) Delete(id uint32) error {
 	repo.mu.Lock()
 	defer repo.mu.Unlock()
 
@@ -74,7 +74,7 @@ func (repo *CardsMemoryRepository) Delete(id uint32) error {
 	return nil
 }
 
-func (repo *CardsMemoryRepository) Update(card *Card) error {
+func (repo *CardMemoryRepository) Update(card *Card) error {
 	repo.mu.Lock()
 	defer repo.mu.Unlock()
 

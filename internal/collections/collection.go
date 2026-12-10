@@ -10,9 +10,9 @@ type Collection struct {
 }
 
 type CollectionRepository interface {
-	GetAll() ([]*Collection, error)
+	GetAll() []*Collection
 	GetByID(id uint32) (*Collection, error)
-	Add(collection *Collection) (uint32, error)
+	Add(collection *Collection) uint32
 	Delete(id uint32) error
 	Update(card *Collection) error
 }

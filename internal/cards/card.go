@@ -14,7 +14,7 @@ type Card struct {
 type CardRepository interface {
 	GetAll() []*Card
 	GetByID(id uint32) (*Card, error)
-	Add(card *Card) (uint32, error)
+	Add(card *Card) uint32
 	Delete(id uint32) error
 	Update(card *Card) error
 }
