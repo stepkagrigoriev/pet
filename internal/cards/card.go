@@ -11,6 +11,6 @@ type CardRepository interface {
 	GetAll() ([]*Card, error)
 	GetByID(id uint32) (*Card, error)
 	Add(card *Card) (uint32, error)
-	Delete(id uint32) (bool, error)
-	Update(card *Card) (bool, error)
+	Delete(id uint32) error
+	Update(card *Card) error
 }
