@@ -1,6 +1,7 @@
 package collectioncards
 
 import (
+	"slices"
 	"sync"
 )
 
@@ -48,28 +49,12 @@ func (repo *CollectionCardsMemoryRepository) GetCollectionIDs(cardID uint32) ([]
 func (repo *CollectionCardsMemoryRepository) Add(collectionID, cardID uint32) error {
 	repo.mu.Lock()
 	defer repo.mu.Unlock()
-
-	if _, ok := repo.cardsByCollection[collectionID]; !ok {
-		repo.cardsByCollection[collectionID] = []uint32{cardID}
-	} else {
-		for _, id := range repo.cardsByCollection[collectionID] {
-			if id == cardID {
-				return ErrAlreadyExists
-			}
-		}
-		repo.cardsByCollection[collectionID] = append(repo.collectionsByCard[collectionID], cardID)
+	if slices.Contains(repo.cardsByCollection[collectionID], cardID) || slices.Contains(repo.collectionsByCard[cardID], collectionID) {
+		return ErrAlreadyExists
 	}
-
-	if _, ok := repo.collectionsByCard[cardID]; !ok {
-		repo.collectionsByCard[cardID] = []uint32{collectionID}
-	} else {
-		for _, id := range repo.collectionsByCard[cardID] {
-			if id == collectionID {
-				return ErrAlreadyExists
-			}
-		}
-		repo.collectionsByCard[cardID] = append(repo.cardsByCollection[cardID], collectionID)
-	}
+	repo.cardsByCollection[collectionID] = append(repo.cardsByCollection[collectionID], cardID)
+	repo.collectionsByCard[cardID] = append(repo.collectionsByCard[cardID], collectionID)
+	return nil
 }
 
 func (repo *CollectionCardsMemoryRepository) Delete(collectionID, cardID uint32) error {
@@ -105,6 +90,12 @@ func (repo *CollectionCardsMemoryRepository) Delete(collectionID, cardID uint32)
 	l = len(repo.collectionsByCard[cardID]) - 1
 	repo.collectionsByCard[cardID][l] = 0
 	repo.collectionsByCard[cardID] = repo.collectionsByCard[cardID][:l]
+	if len(repo.cardsByCollection[collectionID]) == 0 {
+		delete(repo.cardsByCollection, collectionID)
+	}
+	if len(repo.collectionsByCard[cardID]) == 0 {
+		delete(repo.collectionsByCard, cardID)
+	}
 	return nil
 }
 

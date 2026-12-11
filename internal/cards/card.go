@@ -5,10 +5,10 @@ import "errors"
 var ErrNotFound = errors.New("Card not found")
 
 type Card struct {
-	ID       uint32
-	Title    string
-	Question string
-	Answer   string
+	ID       uint32 `json:"id"`
+	Title    string `json:"title"`
+	Question string `json:"question"`
+	Answer   string `json:"answer"`
 }
 
 type CardRepository interface {
